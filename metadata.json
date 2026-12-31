@@ -1,0 +1,6 @@
+{
+  "name": "Rajouri Truck Mafia",
+  "description": "Offline 3D Rajouri dumper truck game with OpenGL ES 2.0, GLB loader, real terrain, police chases, checkposts, missions and garage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

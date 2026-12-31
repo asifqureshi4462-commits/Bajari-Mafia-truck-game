@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Rajouri Truck Mafia</string>
+    <string name="brand_subtitle">Bajari Mafia • Rajouri Edition</string>
+    <string name="map_attribution">Sadak aur nadi: OpenStreetMap © contributors. Ghar, ped, kuch link road aur pul game ke liye jode gaye hain. Pahad: Open-Meteo elevation data (mota, 100 points).</string>
+</resources>
