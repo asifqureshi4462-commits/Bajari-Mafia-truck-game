@@ -381,6 +381,6 @@ data class HudState(
 )
 
 fun tr(lang: AppLanguage, hi: String, en: String): String =
-    en
+    if (lang == AppLanguage.HINGLISH) hi else en
 
 fun formatMoney(amount: Int): String = "₹%,d".format(amount)
