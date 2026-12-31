@@ -251,8 +251,8 @@ data class GameSettings(
     val sfxVolume: Float = 0.85f,
     val steeringSensitivity: Float = 1.0f,
     val controlMode: ControlMode = ControlMode.WHEEL,
-    val manualGear: Boolean = true,
-    val language: AppLanguage = AppLanguage.HINGLISH,
+    val manualGear: Boolean = false,
+    val language: AppLanguage = AppLanguage.ENGLISH,
     val controlLayout: ControlLayout = ControlLayout()
 )
 
@@ -364,7 +364,7 @@ data class HudState(
     val mirrorsEnabled: Boolean = true,
     val cameraMode: CameraMode = CameraMode.CHASE,
     val missionTitle: String = "Free Roam",
-    val missionObjective: String = "Rajouri explore karo",
+    val missionObjective: String = "Explore Rajouri",
     val missionTimerSec: Int = -1,
     val distanceToTargetM: Int = -1,
     val fps: Int = 60,
@@ -381,6 +381,6 @@ data class HudState(
 )
 
 fun tr(lang: AppLanguage, hi: String, en: String): String =
-    if (lang == AppLanguage.HINGLISH) hi else en
+    en
 
 fun formatMoney(amount: Int): String = "₹%,d".format(amount)

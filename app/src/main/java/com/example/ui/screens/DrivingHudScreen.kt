@@ -447,24 +447,14 @@ fun DrivingHudScreen(
         ) {
             when (settings.controlMode) {
                 ControlMode.WHEEL -> {
-                    if (inCabin) {
-                        CabinWheelTouchZone(
-                            sizeDp = (176 * sc).dp,
-                            steerAxis = input.steerAxis,
-                            onSteerChange = { axis -> input.steerAxis = axis },
-                            onHornChange = onHornChange,
-                            onGearShift = onGearShift
-                        )
-                    } else {
-                        TataStyleSteeringWheel(
-                            sizeDp = (170 * sc).dp,
-                            opacity = op,
-                            showPaddles = true,
-                            onSteerChange = { axis -> input.steerAxis = axis },
-                            onHornChange = onHornChange,
-                            onGearShift = onGearShift
-                        )
-                    }
+                    TataStyleSteeringWheel(
+                        sizeDp = (180 * sc).dp,
+                        opacity = op,
+                        showPaddles = false,
+                        onSteerChange = { axis -> input.steerAxis = axis },
+                        onHornChange = onHornChange,
+                        onGearShift = onGearShift
+                    )
                 }
                 ControlMode.BUTTONS -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -495,13 +485,7 @@ fun DrivingHudScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Interactive R / N / 1 / 2 / 3 / 4 / 5 H-Gate Shifter
-            TruckGearSelector(
-                activeGear = hud.gearInt,
-                shifting = hud.shifting,
-                shiftBlockedPulse = hud.shiftBlockedPulse,
-                opacity = op,
-                onSelectGear = onSelectGear
-            )
+            AutoGearSelector(activeGear = hud.gearInt, onSelectGear = onSelectGear)
 
             // Pedals column (HORN + HB on top, BRAKE + RACE below)
             Column(
@@ -530,19 +514,19 @@ fun DrivingHudScreen(
                         subLabel = tr(lang, "ROKO", "STOP"),
                         accent = MafiaCrimson,
                         pressureLevel = hud.brakeLevel,
-                        width = (78 * sc).dp,
-                        height = (92 * sc).dp,
+                        width = (84 * sc).dp,
+                        height = (100 * sc).dp,
                         opacity = op,
                         testTag = "hud_brake_button",
                         onPressedChange = { input.brake = it }
                     )
                     TruckPedalButton(
-                        label = "RACE",
+                        label = "GAS",
                         subLabel = if (hud.gearInt == -1) tr(lang, "PEECHE", "REV") else tr(lang, "CHALAO", "GAS"),
                         accent = if (hud.gearInt == -1) BajariGold else HighwayGo,
                         pressureLevel = hud.throttleLevel,
-                        width = (86 * sc).dp,
-                        height = (108 * sc).dp,
+                        width = (92 * sc).dp,
+                        height = (124 * sc).dp,
                         opacity = op,
                         testTag = "hud_gas_button",
                         onPressedChange = { input.throttle = it }
@@ -874,6 +858,34 @@ private fun EnvChip(
                 color = if (active) accent else TextPrimary,
                 fontWeight = FontWeight.Bold
             )
+        }
+    }
+}
+
+/** Automatic gearbox lever: D = forward, N = neutral, R = reverse. */
+@Composable
+private fun AutoGearSelector(activeGear: Int, onSelectGear: (Int) -> Unit) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(AsphaltDark.copy(alpha = 0.78f))
+            .padding(6.dp)
+    ) {
+        listOf("D" to 1, "N" to 0, "R" to -1).forEach { (label, gear) ->
+            val selected = if (gear > 0) activeGear > 0 else activeGear == gear
+            Button(
+                onClick = { if (!selected) onSelectGear(gear) },
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (selected) BajariGold else Color.DarkGray,
+                    contentColor = if (selected) AsphaltDark else Color.White
+                ),
+                modifier = Modifier.size(52.dp).testTag("gear_$label")
+            ) {
+                Text(label, fontFamily = DisplayFont, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

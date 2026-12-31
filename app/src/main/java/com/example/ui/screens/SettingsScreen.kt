@@ -163,9 +163,6 @@ fun SettingsScreen(
                     selected = settings.controlMode.name,
                     onSelect = { s -> onUpdate { it.copy(controlMode = ControlMode.valueOf(s)) } }
                 )
-                SwitchRow(tr(lang, "Manual Gear (R/N/1-5)", "Manual Gear (R/N/1-5)"), settings.manualGear) { v ->
-                    onUpdate { it.copy(manualGear = v) }
-                }
                 SliderRow(tr(lang, "Steering Sensitivity (${"%.1f".format(settings.steeringSensitivity)})", "Steering Sensitivity (${"%.1f".format(settings.steeringSensitivity)})"), settings.steeringSensitivity, 0.6f..1.5f) { v ->
                     onUpdate { it.copy(steeringSensitivity = v) }
                 }

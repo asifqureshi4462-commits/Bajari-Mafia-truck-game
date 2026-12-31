@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import android.view.MotionEvent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -557,7 +559,7 @@ fun TataStyleSteeringWheel(
     var dragging by remember { mutableStateOf(false) }
     val smoothAngle by animateFloatAsState(
         targetValue = targetAngleDeg,
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = if (dragging) 900f else 220f),
+        animationSpec = if (dragging) androidx.compose.animation.core.snap<Float>() else spring<Float>(dampingRatio = 0.85f, stiffness = 260f),
         label = "wheelRot"
     )
 
@@ -582,53 +584,48 @@ fun TataStyleSteeringWheel(
             }
         }
 
-        // Main rotating round 3D steering wheel
+        // Turn the wheel by dragging around its centre; hold the middle for the horn
+        val steer by androidx.compose.runtime.rememberUpdatedState(onSteerChange)
+        val horn by androidx.compose.runtime.rememberUpdatedState(onHornChange)
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag("wheel_horn_hub")
                 .pointerInput(Unit) {
-                    detectDragGestures(
-                        onDragStart = { dragging = true },
-                        onDragEnd = {
-                            dragging = false
-                            targetAngleDeg = 0f
-                            onSteerChange(0f)
-                        },
-                        onDragCancel = {
-                            dragging = false
-                            targetAngleDeg = 0f
-                            onSteerChange(0f)
-                        },
-                        onDrag = { change, dragAmount ->
-                            change.consume()
-                            val delta = dragAmount.x * 1.15f - dragAmount.y * 0.18f
-                            targetAngleDeg = (targetAngleDeg + delta).coerceIn(-135f, 135f)
-                            onSteerChange((targetAngleDeg / 135f).coerceIn(-1f, 1f))
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val cx = size.width / 2f
+                        val cy = size.height / 2f
+                        val onHub = kotlin.math.hypot(down.position.x - cx, down.position.y - cy) < size.width * 0.18f
+                        var last = kotlin.math.atan2(down.position.y - cy, down.position.x - cx)
+                        if (onHub) horn(true) else dragging = true
+                        try {
+                            while (true) {
+                                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) break
+                                change.consume()
+                                if (onHub) continue
+                                val now = kotlin.math.atan2(change.position.y - cy, change.position.x - cx)
+                                var delta = Math.toDegrees((now - last).toDouble()).toFloat()
+                                if (delta > 180f) delta -= 360f
+                                if (delta < -180f) delta += 360f
+                                last = now
+                                targetAngleDeg = (targetAngleDeg + delta).coerceIn(-135f, 135f)
+                                steer(targetAngleDeg / 135f)
+                            }
+                        } finally {
+                            if (onHub) horn(false) else {
+                                dragging = false
+                                targetAngleDeg = 0f
+                                steer(0f)
+                            }
                         }
-                    )
+                    }
                 }
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 drawRealisticTruckWheel(smoothAngle)
             }
-
-            // Interactive center horn pad hitbox (>= 48.dp) — press & hold to honk
-            Box(
-                modifier = Modifier
-                    .size(54.dp)
-                    .align(Alignment.Center)
-                    .clip(CircleShape)
-                    .testTag("wheel_horn_hub")
-                    .pointerInput(Unit) {
-                        awaitPointerEventScope {
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val anyDown = event.changes.any { it.pressed }
-                                onHornChange(anyDown)
-                            }
-                        }
-                    }
-            )
         }
     }
 }

@@ -418,7 +418,7 @@ class GameRenderer(
                     tyreGripLevel = tyreLevelCache,
                     weatherWetness = weatherWetness,
                     isFog = (weather == WeatherMode.FOG),
-                    manualGear = settings.manualGear,
+                    manualGear = false,
                     steerSensitivity = settings.steeringSensitivity
                 )
                 tpRes = trafficAndPolice.update(

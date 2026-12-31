@@ -158,7 +158,7 @@ fun LoadingScreen(progress: Float, lang: AppLanguage) {
             Text(
                 text = tr(
                     lang,
-                    "TIP: Raat ko police naka ke paas headlights band karke detection kam karo!",
+                    "TIP: At night, switch off headlights near police checkposts to avoid detection!",
                     "TIP: Turn off headlights at night near checkposts to lower police detection!"
                 ),
                 fontSize = 12.sp,

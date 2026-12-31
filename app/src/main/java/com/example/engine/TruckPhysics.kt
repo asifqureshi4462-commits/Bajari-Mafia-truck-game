@@ -399,7 +399,7 @@ class TruckPhysics {
         val rawSteer = if (abs(input.steerAxis) > 0.015f) -input.steerAxis else btnSteer
         val maxSteer = (0.58f * steerSensitivity.coerceIn(0.6f, 1.5f)) / (1f + abs(speedMs) / 15f)
         val targetSteer = rawSteer.coerceIn(-1f, 1f) * maxSteer
-        steerAngleRad += (targetSteer - steerAngleRad).coerceIn(-dt * 2.2f, dt * 2.2f)
+        steerAngleRad += (targetSteer - steerAngleRad).coerceIn(-dt * 3.2f, dt * 3.2f)
 
         // Dynamic skid / lateral slip scaled smoothly by continuous surface grip
         if (abs(speedMs) > 5.5f && abs(steerAngleRad) > 0.14f) {
