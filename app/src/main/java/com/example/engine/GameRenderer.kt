@@ -211,13 +211,19 @@ class GameRenderer(
 
     private fun finalizeWorldOnGlThread(built: WorldBuilder.BuiltWorld) {
         if (!collidersMerged) {
-            mapData.boxColliders.addAll(built.extraBoxColliders)
-            mapData.treeColliders.addAll(built.extraTreeColliders)
-            mapData.housePlacements.addAll(built.extraHousePlacements)
+            if (mapData.chunks.isEmpty()) mapData.boxColliders.addAll(built.extraBoxColliders)
+            if (mapData.chunks.isEmpty()) mapData.treeColliders.addAll(built.extraTreeColliders)
+            if (mapData.chunks.isEmpty()) mapData.housePlacements.addAll(built.extraHousePlacements)
             collidersMerged = true
         }
         val glbChunks = WorldBuilder.loadGlbChunks(context, mapData)
-        world = if (glbChunks.isEmpty()) built else built.copy(glbChunks = glbChunks)
+        // The exported Rajouri GLB replaces the procedural terrain, roads and props
+        world = if (glbChunks.isEmpty()) built else built.copy(
+            glbChunks = glbChunks, terrainMeshes = emptyList(), waterMesh = null, roadMesh = null,
+            markingMesh = null, bridgeMesh = null, propMesh = null, emissivePropMesh = null,
+            metalPropMesh = null, foliageMesh = null, extraBoxColliders = emptyList(),
+            extraTreeColliders = emptyList(), extraHousePlacements = emptyList()
+        )
         targetBeacon = WorldBuilder.buildTargetBeacon()
         redBeaconMesh = WorldBuilder.buildBeaconBox(0xFF2B2B)
         blueBeaconMesh = WorldBuilder.buildBeaconBox(0x2B7BFF)
